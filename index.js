@@ -1,6 +1,8 @@
 import makeWASocket, { useMultiFileAuthState, DisconnectReason } from "@whiskeysockets/baileys"
 import pino from "pino"
 
+const PHONE = "923358102352"
+
 async function start() {
   const { state, saveCreds } = await useMultiFileAuthState("session")
   const sock = makeWASocket({
@@ -10,6 +12,17 @@ async function start() {
   })
 
   sock.ev.on("creds.update", saveCreds)
+
+  if (!state.creds.registered) {
+    setTimeout(async () => {
+      try {
+        const code = await sock.requestPairingCode(PHONE)
+        console.log("PAIRING CODE: " + code)
+      } catch (e) {
+        console.log("Pairing Error: ", e)
+      }
+    }, 3000)
+  }
 
   sock.ev.on("connection.update", (update) => {
     const { connection, lastDisconnect } = update
